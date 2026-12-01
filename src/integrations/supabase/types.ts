@@ -7265,6 +7265,7 @@ export type Database = {
           item_id: string | null
           item_name: string
           min_qty: number
+          movement_id: string | null
           note: string | null
           profile_item_id: string | null
           remaining_qty: number | null
@@ -7284,6 +7285,7 @@ export type Database = {
           item_id?: string | null
           item_name: string
           min_qty: number
+          movement_id?: string | null
           note?: string | null
           profile_item_id?: string | null
           remaining_qty?: number | null
@@ -7302,6 +7304,7 @@ export type Database = {
           item_id?: string | null
           item_name?: string
           min_qty?: number
+          movement_id?: string | null
           note?: string | null
           profile_item_id?: string | null
           remaining_qty?: number | null
@@ -7312,6 +7315,13 @@ export type Database = {
           unit?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "supply_delivery_stop_items_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: false
+            referencedRelation: "supply_movements"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "supply_delivery_stop_items_stop_id_fkey"
             columns: ["stop_id"]
@@ -9075,6 +9085,10 @@ export type Database = {
       can_approve_tm_tickets: { Args: { _user_id: string }; Returns: boolean }
       can_estimate: { Args: { _user_id: string }; Returns: boolean }
       can_manage_billing: { Args: { _user_id: string }; Returns: boolean }
+      can_manage_supply_deliveries: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
       can_manage_supply_pricing: {
         Args: { _user_id: string }
         Returns: boolean
