@@ -24,6 +24,8 @@ const ORG_MANAGER_TITLES = [
 export type SupplyAccess = {
   /** Can operate day-to-day supply functions: stock, movements, requests, locations, assets. */
   canManage: boolean;
+  /** Can set up stocking profiles and schedule/reorder delivery stops (not Supply staff). */
+  canManageDeliveries: boolean;
   /** Can view supply cost & billing reports. */
   canViewReports: boolean;
   /** Can change item cost, markup, and sale price, and open cost history. */
@@ -38,6 +40,7 @@ export function getSupplyAccess(isManager: boolean, jobTitle?: string | null): S
 
   return {
     canManage: isOrgManager || isSupplyManager || isSupplyStaff,
+    canManageDeliveries: (isOrgManager && !isSupplyStaff) || isSupplyManager || SUPPLY_PRICING_TITLES.includes(title),
     canViewReports: isOrgManager || isSupplyManager,
     canPrice: SUPPLY_PRICING_TITLES.includes(title),
   };

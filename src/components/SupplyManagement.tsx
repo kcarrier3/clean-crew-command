@@ -21,7 +21,7 @@ const SupplyManagement = () => {
   const { isManager, profile, hasPermission, canViewSov } = useAuth();
   // Weekly supply billing: explicit permission, or full billing access (Owner / Office / Operations Manager).
   const canApproveSupplyBilling = hasPermission('approve_supply_billing') || canViewSov();
-  const { canManage, canViewReports, canPrice } = getSupplyAccess(isManager(), profile?.job_title);
+  const { canManage, canManageDeliveries, canViewReports, canPrice } = getSupplyAccess(isManager(), profile?.job_title);
 
   return (
     <div className="space-y-6">
@@ -46,7 +46,7 @@ const SupplyManagement = () => {
           { value: 'assets', label: 'Fixed Assets' }, { value: 'requests', label: 'Requests' },
           ...(canViewReports ? [{ value: 'cost-report', label: 'Cost Report' }, { value: 'billing-report', label: 'Billing Report' }] : []),
           ...(canApproveSupplyBilling ? [{ value: 'weekly-billing', label: 'Supply Billing' }] : []),
-          ...(canManage ? [{ value: 'deliveries', label: 'Deliveries' }, { value: 'locations', label: 'Locations' }] : []),
+          ...(canManageDeliveries ? [{ value: 'deliveries', label: 'Deliveries' }] : []), ...(canManage ? [{ value: 'locations', label: 'Locations' }] : []),
         ]}>
         <TabsList className="grid w-full grid-cols-2 h-auto gap-1 md:inline-grid md:grid-flow-col md:w-auto">
           <TabsTrigger value="stock">Stock</TabsTrigger>
@@ -56,7 +56,7 @@ const SupplyManagement = () => {
           {canViewReports && <TabsTrigger value="cost-report">Cost Report</TabsTrigger>}
           {canViewReports && <TabsTrigger value="billing-report">Billing Report</TabsTrigger>}
           {canApproveSupplyBilling && <TabsTrigger value="weekly-billing">Supply Billing</TabsTrigger>}
-          {canManage && <TabsTrigger value="deliveries">Deliveries</TabsTrigger>}
+          {canManageDeliveries && <TabsTrigger value="deliveries">Deliveries</TabsTrigger>}
           {canManage && <TabsTrigger value="locations">Locations</TabsTrigger>}
         </TabsList>
         </SectionNavigation>
@@ -70,7 +70,7 @@ const SupplyManagement = () => {
         {canViewReports && <TabsContent value="cost-report"><SupplyCostReport /></TabsContent>}
         {canViewReports && <TabsContent value="billing-report"><SupplyBillingReport /></TabsContent>}
         {canApproveSupplyBilling && <TabsContent value="weekly-billing"><SupplyBillingWeekly /></TabsContent>}
-        {canManage && <TabsContent value="deliveries"><SupplyDeliveriesTab /></TabsContent>}
+        {canManageDeliveries && <TabsContent value="deliveries"><SupplyDeliveriesTab /></TabsContent>}
         {canManage && <TabsContent value="locations"><SupplyLocationsTab /></TabsContent>}
       </Tabs>
     </div>

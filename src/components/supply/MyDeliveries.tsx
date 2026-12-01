@@ -130,7 +130,7 @@ function StopWork({ stop, onChange }: { stop: any; onChange: () => void }) {
                 </div>
               )}
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input type="number" min="0" step="any" inputMode="decimal" disabled={closed || !i.result} placeholder="Delivered qty (optional)" defaultValue={i.delivered_qty ?? ''} onBlur={(e) => i.result && save(i, { delivered_qty: e.target.value })} />
+                <Input type="number" min="0" step="any" inputMode="decimal" disabled={closed || !i.result} placeholder="Qty left (taken from inventory)" defaultValue={i.delivered_qty ?? ''} onBlur={(e) => i.result && save(i, { delivered_qty: e.target.value })} />
                 <Input disabled={closed || !i.result} placeholder="Note (optional)" defaultValue={i.note ?? ''} onBlur={(e) => i.result && save(i, { note: e.target.value })} />
               </div>
             </div>

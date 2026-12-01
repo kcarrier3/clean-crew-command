@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS supply_delivery_stop_items_movement ON public.supply_delivery_stop_items (movement_id);

@@ -23,4 +23,4 @@
 - Default reporting lines live in `job_title_reporting` (title → reports-to title), read by `get_my_manager_on_duty` and `get_employee_managers`; department managers still take precedence for missed-punch texts; why: one table decides who workers report to.
 - Non-admin directory adds `get_chain_directory()` (chain up/down, no Owner, name/phone/title only); why: no full profile reads for workers.
 - Position permissions live in `job_title_permissions`; they only prefill new invites/title changes and never rewrite existing `user_permissions`; code defaults are fallback only; why: per-person access stays as set.
-- Supply deliveries: job_sites supply flags decide scope; DB builds and locks checklists; workers write via RPCs; why: history can't drift.
+- Supply deliveries: job_sites flags decide scope; DB builds/locks checklists; workers write via RPCs; completion turns left qty into sell movements; scheduling uses can_manage_supply_deliveries (no Supply title); why: history can't drift, one billing path.
