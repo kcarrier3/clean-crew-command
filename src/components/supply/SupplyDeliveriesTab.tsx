@@ -364,9 +364,9 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
                             {s.needs_review && <Button size="sm" variant="outline" onClick={() => update(s.id, { needs_review: false })}>Mark reviewed</Button>}
                             <Button size="sm" variant="ghost" onClick={() => update(s.id, { status: 'cancelled' })}>Cancel stop</Button>
                             {s.series_id && <Button size="sm" variant="ghost" onClick={async () => {
-                              if (!confirm('Cancel this stop and every later unstarted stop in this repeating delivery?')) return;
+                              if (!confirm('Cancel this stop and every later unstarted stop in this repeating delivery (all its accounts)?')) return;
                               await db.from('supply_delivery_series').update({ active: false }).eq('id', s.series_id);
-                              const { error } = await db.from('supply_delivery_stops').update({ status: 'cancelled' }).eq('series_id', s.series_id).eq('job_site_id', s.job_site_id).eq('status', 'scheduled').gte('delivery_date', s.delivery_date);
+                              const { error } = await db.from('supply_delivery_stops').update({ status: 'cancelled' }).eq('series_id', s.series_id).eq('status', 'scheduled').gte('delivery_date', s.delivery_date);
                               if (error) toast({ title: 'Could not cancel', description: error.message, variant: 'destructive' }); else toast({ title: 'Future repeats cancelled' });
                               load();
                             }}>Cancel this and future repeats</Button>}
