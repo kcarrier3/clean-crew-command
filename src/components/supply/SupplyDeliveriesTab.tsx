@@ -217,6 +217,7 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
   const [scope, setScope] = useState<StopScope>('full');
   const [repeat, setRepeat] = useState<RepeatEvery>('none');
   const [until, setUntil] = useState('');
+  const [forever, setForever] = useState(false);
   const [scopeItems, setScopeItems] = useState<string[]>([]);
   const [profileItems, setProfileItems] = useState<any[]>([]);
   const [stops, setStops] = useState<any[]>([]);
@@ -236,6 +237,14 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
   const schedule = async () => {
     if (!emp || !picked.length) return toast({ title: 'Pick an employee and at least one account', variant: 'destructive' });
     if (scope === 'items' && (picked.length !== 1 || !scopeItems.length)) return toast({ title: 'Specific items need one account and at least one item', variant: 'destructive' });
+    if (repeat !== 'none' && forever) {
+      const { data: ser, error: se } = await db.from('supply_delivery_series').insert({ employee_id: emp, job_site_ids: picked, scope, scope_item_ids: scope === 'items' ? scopeItems : [], repeat_every: repeat, start_date: date }).select('id').single();
+      if (se) return toast({ title: 'Could not schedule', description: se.message, variant: 'destructive' });
+      const { data: n, error: xe } = await db.rpc('supply_extend_series', { _series_id: ser.id });
+      if (xe) return toast({ title: 'Could not schedule', description: xe.message, variant: 'destructive' });
+      toast({ title: `Repeating delivery set up with no end date`, description: `${n} stop(s) created for the next 8 weeks; more are added automatically.` });
+      setPicked([]); setScopeItems([]); load(); return;
+    }
     if (repeat !== 'none' && (!until || until < date)) return toast({ title: 'Pick an end date on or after the first delivery', variant: 'destructive' });
     const dates = recurringDates(date, repeat, until);
     const series_id = repeat === 'none' ? null : crypto.randomUUID();
@@ -285,8 +294,11 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
             <div><Label>Repeat</Label>
               <Select value={repeat} onValueChange={(v) => setRepeat(v as RepeatEvery)}><SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{(Object.keys(REPEAT_LABEL) as RepeatEvery[]).map((k) => <SelectItem key={k} value={k}>{REPEAT_LABEL[k]}</SelectItem>)}</SelectContent></Select></div>
-            {repeat !== 'none' && <div><Label>Repeat until</Label><Input type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} /></div>}
-            {repeat !== 'none' && until >= date && <p className="self-end text-sm text-muted-foreground">{recurringDates(date, repeat, until).length} delivery dates (up to 1 year)</p>}
+            {repeat !== 'none' && <div><Label>Repeat until</Label>
+              <Input type="date" min={date} value={until} disabled={forever} onChange={(e) => setUntil(e.target.value)} />
+              <label className="mt-1 flex items-center gap-2 text-sm"><Checkbox checked={forever} onCheckedChange={(v) => setForever(!!v)} />Indefinitely (no end date)</label></div>}
+            {repeat !== 'none' && forever && <p className="self-end text-sm text-muted-foreground">Stops are kept filled 8 weeks ahead until you cancel the repeat.</p>}
+            {repeat !== 'none' && !forever && until >= date && <p className="self-end text-sm text-muted-foreground">{recurringDates(date, repeat, until).length} delivery dates (up to 1 year)</p>}
           </div>
           <div>
             <Label>Accounts ({picked.length} selected)</Label>
@@ -353,6 +365,7 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
                             <Button size="sm" variant="ghost" onClick={() => update(s.id, { status: 'cancelled' })}>Cancel stop</Button>
                             {s.series_id && <Button size="sm" variant="ghost" onClick={async () => {
                               if (!confirm('Cancel this stop and every later unstarted stop in this repeating delivery?')) return;
+                              await db.from('supply_delivery_series').update({ active: false }).eq('id', s.series_id);
                               const { error } = await db.from('supply_delivery_stops').update({ status: 'cancelled' }).eq('series_id', s.series_id).eq('job_site_id', s.job_site_id).eq('status', 'scheduled').gte('delivery_date', s.delivery_date);
                               if (error) toast({ title: 'Could not cancel', description: error.message, variant: 'destructive' }); else toast({ title: 'Future repeats cancelled' });
                               load();
