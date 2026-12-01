@@ -1,4 +1,5 @@
 import InYourCourt from './court/InYourCourt';
+import MyDeliveries from './supply/MyDeliveries';
 import OwnerKpis from './owner/OwnerKpis';
 import OpsKpis from './owner/OpsKpis';
 import { useState, useEffect } from 'react';
@@ -155,7 +156,7 @@ const ManagerDashboard = () => {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="order-1"><InYourCourt /></div>
+      <div className="order-1 space-y-4"><InYourCourt /><MyDeliveries /></div>
       {profile?.job_title === 'Owner' && <div className="order-1"><OwnerKpis /></div>}
       {(profile?.job_title === 'Owner' || profile?.job_title === 'Operations Manager') && <div className="order-1"><OpsKpis /></div>}
       <div className="order-2 md:order-1">

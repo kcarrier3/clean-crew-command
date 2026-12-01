@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Inbox, FileSpreadsheet, Receipt, Check, IdCard, GraduationCap, Wrench } from 'lucide-react';
+import { Inbox, FileSpreadsheet, Receipt, Check, IdCard, GraduationCap, Wrench, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { parseCourtSettings, lastClosedPayPeriod, needsFollowUp, daysPastDue, needsI9Verification, workOrderCourtKey, myWorkOrderCourtKey } from '@/lib/inYourCourt';
 
-interface CourtItem { key: string; kind: 'payroll' | 'billing' | 'i9' | 'training' | 'wo'; title: string; detail: string; openTab: string; clearLabel: string }
+interface CourtItem { key: string; kind: 'payroll' | 'billing' | 'i9' | 'training' | 'wo' | 'delivery'; title: string; detail: string; openTab: string; clearLabel: string }
 
 const fmt = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -121,6 +121,18 @@ export default function InYourCourt() {
           openTab: 'dashboard', clearLabel: 'Done' });
       }
     }
+    if (s.deliveries.enabled && s.deliveries.titles.includes(title)) {
+      const { data: ex } = await (supabase.from('supply_delivery_stops') as any)
+        .select('id, account_name, delivery_date, status, updated_at')
+        .or('and(status.eq.completed_exceptions,resolved_at.is.null),and(needs_review.eq.true,status.in.(scheduled,in_progress))')
+        .order('delivery_date').limit(50);
+      for (const x of (ex || []) as any[]) {
+        const key = `delivery:${x.id}:${x.status}:${x.updated_at}`;
+        if (cleared.has(key)) continue;
+        out.push({ key, kind: 'delivery', title: `${x.status === 'completed_exceptions' ? 'Delivery shortage' : 'Delivery needs review'}: ${x.account_name || 'Account'}`,
+          detail: `${fmt(x.delivery_date)} — resolve under Supplies → Deliveries → Exceptions`, openTab: 'supplies', clearLabel: 'Seen' });
+      }
+    }
     setItems(out);
     setLoaded(true);
   }, [user, profile?.job_title]);
@@ -151,7 +163,7 @@ export default function InYourCourt() {
         {items.map((it) => (
           <div key={it.key} className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-md border p-3">
             <div className="flex items-start gap-2 flex-1 min-w-0">
-              {it.kind === 'training' ? <GraduationCap className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'wo' ? <Wrench className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'i9' ? <IdCard className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'payroll' ? <FileSpreadsheet className="h-4 w-4 mt-0.5 text-primary" /> : <Receipt className="h-4 w-4 mt-0.5 text-primary" />}
+              {it.kind === 'delivery' ? <Truck className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'training' ? <GraduationCap className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'wo' ? <Wrench className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'i9' ? <IdCard className="h-4 w-4 mt-0.5 text-primary" /> : it.kind === 'payroll' ? <FileSpreadsheet className="h-4 w-4 mt-0.5 text-primary" /> : <Receipt className="h-4 w-4 mt-0.5 text-primary" />}
               <div className="min-w-0">
                 <div className="font-medium text-sm">{it.title}</div>
                 <div className="text-xs text-muted-foreground">{it.detail}</div>

@@ -139,6 +139,19 @@ export default function InYourCourtSettings() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg">Supply delivery exceptions</CardTitle>
+            <Switch checked={s.deliveries.enabled} onCheckedChange={(v) => setS({ ...s, deliveries: { ...s.deliveries, enabled: v } })} />
+          </div>
+          <CardDescription>Shows deliveries completed with shortages and scheduled stops that need review.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2"><Label>Goes to</Label><TitlePicker value={s.deliveries.titles} onChange={(t) => setS({ ...s, deliveries: { ...s.deliveries, titles: t } })} /></div>
+        </CardContent>
+      </Card>
+
       <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
     </div>
   );

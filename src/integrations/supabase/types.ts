@@ -5292,6 +5292,8 @@ export type Database = {
           service_days: number[]
           special_instructions: string | null
           state: string | null
+          supplies_cleaning_provided: boolean | null
+          supplies_consumables_provided: boolean | null
           tax_exempt: boolean
           tax_exemption_reason: string | null
           tax_jurisdiction: string | null
@@ -5354,6 +5356,8 @@ export type Database = {
           service_days?: number[]
           special_instructions?: string | null
           state?: string | null
+          supplies_cleaning_provided?: boolean | null
+          supplies_consumables_provided?: boolean | null
           tax_exempt?: boolean
           tax_exemption_reason?: string | null
           tax_jurisdiction?: string | null
@@ -5415,6 +5419,8 @@ export type Database = {
           service_days?: number[]
           special_instructions?: string | null
           state?: string | null
+          supplies_cleaning_provided?: boolean | null
+          supplies_consumables_provided?: boolean | null
           tax_exempt?: boolean
           tax_exemption_reason?: string | null
           tax_jurisdiction?: string | null
@@ -7180,6 +7186,245 @@ export type Database = {
         }
         Relationships: []
       }
+      supply_delivery_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          detail: Json | null
+          id: string
+          stop_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          stop_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          stop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_delivery_events_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "supply_delivery_stops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_delivery_photos: {
+        Row: {
+          created_at: string
+          id: string
+          stop_id: string
+          storage_path: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          stop_id: string
+          storage_path: string
+          uploaded_by?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          stop_id?: string
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_delivery_photos_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "supply_delivery_stops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_delivery_stop_items: {
+        Row: {
+          addressed_at: string | null
+          addressed_by: string | null
+          category: string
+          delivered_qty: number | null
+          id: string
+          item_id: string | null
+          item_name: string
+          min_qty: number
+          note: string | null
+          profile_item_id: string | null
+          remaining_qty: number | null
+          result: string | null
+          shortage_reason: string | null
+          sort_order: number
+          stop_id: string
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressed_at?: string | null
+          addressed_by?: string | null
+          category: string
+          delivered_qty?: number | null
+          id?: string
+          item_id?: string | null
+          item_name: string
+          min_qty: number
+          note?: string | null
+          profile_item_id?: string | null
+          remaining_qty?: number | null
+          result?: string | null
+          shortage_reason?: string | null
+          sort_order?: number
+          stop_id: string
+          unit: string
+        }
+        Update: {
+          addressed_at?: string | null
+          addressed_by?: string | null
+          category?: string
+          delivered_qty?: number | null
+          id?: string
+          item_id?: string | null
+          item_name?: string
+          min_qty?: number
+          note?: string | null
+          profile_item_id?: string | null
+          remaining_qty?: number | null
+          result?: string | null
+          shortage_reason?: string | null
+          sort_order?: number
+          stop_id?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_delivery_stop_items_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "supply_delivery_stops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_delivery_stops: {
+        Row: {
+          account_address: string | null
+          account_name: string | null
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string | null
+          delivery_date: string
+          employee_id: string
+          id: string
+          item_count: number
+          job_site_id: string
+          needs_review: boolean
+          notes: string | null
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          review_reason: string | null
+          scope: string
+          scope_item_ids: string[]
+          started_at: string | null
+          status: string
+          stop_order: number
+          storage_instructions: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_address?: string | null
+          account_name?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          delivery_date: string
+          employee_id: string
+          id?: string
+          item_count?: number
+          job_site_id: string
+          needs_review?: boolean
+          notes?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          review_reason?: string | null
+          scope?: string
+          scope_item_ids?: string[]
+          started_at?: string | null
+          status?: string
+          stop_order?: number
+          storage_instructions?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_address?: string | null
+          account_name?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          delivery_date?: string
+          employee_id?: string
+          id?: string
+          item_count?: number
+          job_site_id?: string
+          needs_review?: boolean
+          notes?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          review_reason?: string | null
+          scope?: string
+          scope_item_ids?: string[]
+          started_at?: string | null
+          status?: string
+          stop_order?: number
+          storage_instructions?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_delivery_stops_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_delivery_stops_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_delivery_stops_job_site_id_fkey"
+            columns: ["job_site_id"]
+            isOneToOne: false
+            referencedRelation: "job_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supply_item_cost_history: {
         Row: {
           changed_by: string | null
@@ -7439,6 +7684,61 @@ export type Database = {
           },
         ]
       }
+      supply_profile_items: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          id: string
+          item_id: string
+          job_site_id: string
+          min_qty: number
+          sort_order: number
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category: string
+          created_at?: string
+          id?: string
+          item_id: string
+          job_site_id: string
+          min_qty: number
+          sort_order?: number
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          job_site_id?: string
+          min_qty?: number
+          sort_order?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_profile_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "supply_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_profile_items_job_site_id_fkey"
+            columns: ["job_site_id"]
+            isOneToOne: false
+            referencedRelation: "job_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supply_requests: {
         Row: {
           created_at: string
@@ -7567,6 +7867,42 @@ export type Database = {
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "supply_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_stock_profiles: {
+        Row: {
+          active: boolean
+          created_at: string
+          frequency: string | null
+          job_site_id: string
+          storage_instructions: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          frequency?: string | null
+          job_site_id: string
+          storage_instructions?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          frequency?: string | null
+          job_site_id?: string
+          storage_instructions?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_stock_profiles_job_site_id_fkey"
+            columns: ["job_site_id"]
+            isOneToOne: true
+            referencedRelation: "job_sites"
             referencedColumns: ["id"]
           },
         ]
@@ -8726,6 +9062,10 @@ export type Database = {
           tax_rate_id: string
         }[]
       }
+      can_access_delivery_stop: {
+        Args: { _stop_id: string; _user_id: string }
+        Returns: boolean
+      }
       can_access_job_site_sensitive_info: {
         Args: { _job_site_id: string; _user_id: string }
         Returns: boolean
@@ -8756,6 +9096,10 @@ export type Database = {
         Returns: boolean
       }
       can_view_sov: { Args: { _user_id: string }; Returns: boolean }
+      complete_supply_delivery_stop: {
+        Args: { _stop_id: string }
+        Returns: string
+      }
       compute_inspection_score: {
         Args: { p_inspection_id: string }
         Returns: undefined
@@ -9039,6 +9383,21 @@ export type Database = {
         Args: { _application_id: string; _reason?: string }
         Returns: undefined
       }
+      save_supply_delivery_item: {
+        Args: {
+          _delivered_qty: number
+          _item_id: string
+          _note: string
+          _reason: string
+          _remaining_qty: number
+          _result: string
+        }
+        Returns: undefined
+      }
+      save_supply_delivery_notes: {
+        Args: { _notes: string; _stop_id: string }
+        Returns: undefined
+      }
       supply_billing_week_events: {
         Args: { _week_start: string }
         Returns: {
@@ -9080,6 +9439,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      supply_build_stop_items: { Args: { _stop_id: string }; Returns: number }
       supply_movement_bill_amount: {
         Args: {
           m: Omit<
@@ -9097,6 +9457,10 @@ export type Database = {
           >
         }
         Returns: string
+      }
+      supply_reconcile_account: {
+        Args: { _job_site_id: string; _reason: string }
+        Returns: undefined
       }
       sync_invoice_credits: { Args: { _invoice_id: string }; Returns: number }
       time_off_department: { Args: { _job_title: string }; Returns: string }

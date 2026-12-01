@@ -28,3 +28,6 @@
 - [ ] Calendar signed-in end-to-end and desktop/phone visual checks (blocked: external Supabase session unavailable)
 
 - [x] Worker dashboard MOD card
+
+- [x] Supply deliveries: account supply flags, stocking profiles, scheduling, My Deliveries, exceptions/history
+- [ ] Set supply responsibility on each account and build stocking profiles (needs your team's contract knowledge)

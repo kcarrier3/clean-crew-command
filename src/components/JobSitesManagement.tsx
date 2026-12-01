@@ -24,6 +24,8 @@ import {
 } from '@/lib/serviceFrequency';
 import { fetchProjectSov, saveProjectSov, type SovDraftLine } from '@/components/billing/sovApi';
 import { JOB_SITE_COLUMNS } from '@/lib/jobSiteColumns';
+import SupplyResponsibilityFields from '@/components/supply/SupplyResponsibilityFields';
+import { fromSupplyFlag, toSupplyFlag, type SupplyFlag } from '@/lib/supplyDeliveries';
 import { matchesAccountSearch } from '@/lib/accountSearch';
 import {
   JobSiteSalesTaxFields, emptyJobSiteTax, jobSiteTaxFromRow, jobSiteTaxPayload, type JobSiteTaxForm,
@@ -42,6 +44,8 @@ interface JobSite {
   special_instructions: string | null;
   access_instructions: string | null;
   safety_requirements: string | null;
+  supplies_cleaning_provided?: boolean | null;
+  supplies_consumables_provided?: boolean | null;
   is_recurring_monthly: boolean;
   budgeted_hours: number | null;
   used_hours: number | null;
@@ -88,6 +92,8 @@ interface FormData {
   special_instructions: string;
   access_instructions: string;
   safety_requirements: string;
+  supplies_cleaning: SupplyFlag;
+  supplies_consumables: SupplyFlag;
   is_recurring_monthly: boolean;
   budgeted_hours: string;
   nightly_hours: string;
@@ -305,6 +311,8 @@ export default function JobSitesManagement() {
     special_instructions: '',
     access_instructions: '',
     safety_requirements: '',
+    supplies_cleaning: 'unset',
+    supplies_consumables: 'unset',
     is_recurring_monthly: false,
     budgeted_hours: '',
     nightly_hours: '',
@@ -442,6 +450,8 @@ export default function JobSitesManagement() {
           special_instructions: formData.special_instructions.trim() || null,
           access_instructions: formData.access_instructions.trim() || null,
           safety_requirements: formData.safety_requirements.trim() || null,
+          supplies_cleaning_provided: fromSupplyFlag(formData.supplies_cleaning),
+          supplies_consumables_provided: fromSupplyFlag(formData.supplies_consumables),
           is_recurring_monthly: createRecurring,
           budgeted_hours: budgetedHoursPayload(createRecurring, null),
           ...nightlyPayload(),
@@ -534,6 +544,8 @@ export default function JobSitesManagement() {
           special_instructions: formData.special_instructions.trim() || null,
           access_instructions: formData.access_instructions.trim() || null,
           safety_requirements: formData.safety_requirements.trim() || null,
+          supplies_cleaning_provided: fromSupplyFlag(formData.supplies_cleaning),
+          supplies_consumables_provided: fromSupplyFlag(formData.supplies_consumables),
           is_recurring_monthly: formData.is_recurring_monthly,
           budgeted_hours: budgetedHoursPayload(formData.is_recurring_monthly, editingJobSite),
           ...nightlyPayload(),
@@ -600,6 +612,8 @@ export default function JobSitesManagement() {
       special_instructions: jobSite.special_instructions || '',
       access_instructions: jobSite.access_instructions || '',
       safety_requirements: jobSite.safety_requirements || '',
+      supplies_cleaning: toSupplyFlag(jobSite.supplies_cleaning_provided),
+      supplies_consumables: toSupplyFlag(jobSite.supplies_consumables_provided),
       is_recurring_monthly: jobSite.is_recurring_monthly || false,
       budgeted_hours: jobSite.budgeted_hours ? jobSite.budgeted_hours.toString() : '',
       nightly_hours: jobSite.nightly_hours ? jobSite.nightly_hours.toString() : '',
@@ -681,6 +695,8 @@ export default function JobSitesManagement() {
       special_instructions: '',
       access_instructions: '',
       safety_requirements: '',
+      supplies_cleaning: 'unset',
+      supplies_consumables: 'unset',
       is_recurring_monthly: false,
       budgeted_hours: '',
       nightly_hours: '',
@@ -1196,6 +1212,11 @@ export default function JobSitesManagement() {
                           className="min-h-[60px]"
                         />
                       </div>
+                      <SupplyResponsibilityFields
+                        cleaning={formData.supplies_cleaning}
+                        consumables={formData.supplies_consumables}
+                        onChange={(v) => setFormData({ ...formData, ...v })}
+                      />
                     </div>
                   </div>
                   )}
@@ -1468,6 +1489,11 @@ export default function JobSitesManagement() {
                           className="min-h-[60px]"
                         />
                       </div>
+                      <SupplyResponsibilityFields
+                        cleaning={formData.supplies_cleaning}
+                        consumables={formData.supplies_consumables}
+                        onChange={(v) => setFormData({ ...formData, ...v })}
+                      />
                     </div>
                   </div>
                   )}

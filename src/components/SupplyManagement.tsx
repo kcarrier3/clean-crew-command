@@ -12,6 +12,7 @@ import FixedAssetsTab from './supply/FixedAssetsTab';
 import SupplyCostReport from './supply/SupplyCostReport';
 import SupplyBillingReport from './supply/SupplyBillingReport';
 import SupplyBillingWeekly from './supply/SupplyBillingWeekly';
+import SupplyDeliveriesTab from './supply/SupplyDeliveriesTab';
 import { useState } from 'react';
 import { SectionNavigation } from './layout/SectionNavigation';
 
@@ -45,7 +46,7 @@ const SupplyManagement = () => {
           { value: 'assets', label: 'Fixed Assets' }, { value: 'requests', label: 'Requests' },
           ...(canViewReports ? [{ value: 'cost-report', label: 'Cost Report' }, { value: 'billing-report', label: 'Billing Report' }] : []),
           ...(canApproveSupplyBilling ? [{ value: 'weekly-billing', label: 'Supply Billing' }] : []),
-          ...(canManage ? [{ value: 'locations', label: 'Locations' }] : []),
+          ...(canManage ? [{ value: 'deliveries', label: 'Deliveries' }, { value: 'locations', label: 'Locations' }] : []),
         ]}>
         <TabsList className="grid w-full grid-cols-2 h-auto gap-1 md:inline-grid md:grid-flow-col md:w-auto">
           <TabsTrigger value="stock">Stock</TabsTrigger>
@@ -55,6 +56,7 @@ const SupplyManagement = () => {
           {canViewReports && <TabsTrigger value="cost-report">Cost Report</TabsTrigger>}
           {canViewReports && <TabsTrigger value="billing-report">Billing Report</TabsTrigger>}
           {canApproveSupplyBilling && <TabsTrigger value="weekly-billing">Supply Billing</TabsTrigger>}
+          {canManage && <TabsTrigger value="deliveries">Deliveries</TabsTrigger>}
           {canManage && <TabsTrigger value="locations">Locations</TabsTrigger>}
         </TabsList>
         </SectionNavigation>
@@ -68,6 +70,7 @@ const SupplyManagement = () => {
         {canViewReports && <TabsContent value="cost-report"><SupplyCostReport /></TabsContent>}
         {canViewReports && <TabsContent value="billing-report"><SupplyBillingReport /></TabsContent>}
         {canApproveSupplyBilling && <TabsContent value="weekly-billing"><SupplyBillingWeekly /></TabsContent>}
+        {canManage && <TabsContent value="deliveries"><SupplyDeliveriesTab /></TabsContent>}
         {canManage && <TabsContent value="locations"><SupplyLocationsTab /></TabsContent>}
       </Tabs>
     </div>

@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import TimeClock from '@/components/TimeClock';
 import ManagerOnDutyCard from '@/components/dashboard/ManagerOnDutyCard';
 import InYourCourt from '@/components/court/InYourCourt';
+import MyDeliveries from '@/components/supply/MyDeliveries';
 import { MobileDisclosure } from './layout/MobileDisclosure';
 
 interface Schedule {
@@ -196,6 +197,7 @@ const EmployeeDashboard = () => {
   return (
     <div className="space-y-6">
       <InYourCourt />
+      <MyDeliveries />
       {/* Time Clock */}
       <Card className="border-0 bg-transparent shadow-none md:border md:bg-card md:shadow-sm">
         <CardHeader className="hidden md:block">
