@@ -133,6 +133,16 @@ export default function InYourCourt() {
           detail: `${fmt(x.delivery_date)} — resolve under Supplies → Deliveries → Exceptions`, openTab: 'supplies', clearLabel: 'Seen' });
       }
     }
+    if (s.deliveries_mine.enabled && s.deliveries_mine.titles.includes(title)) {
+      const { data: mine } = await (supabase.from('supply_delivery_stops') as any)
+        .select('id, account_name, account_address, stop_order, status').eq('employee_id', user.id)
+        .eq('delivery_date', ymdLocal(now)).in('status', ['scheduled', 'in_progress']).order('stop_order');
+      (mine || []).forEach((x: any, i: number) => {
+        out.push({ key: `mydelivery:${x.id}`, kind: 'delivery', title: `Delivery stop ${i + 1}: ${x.account_name || 'Account'}`,
+          detail: `${x.account_address ? `${x.account_address} · ` : ''}${x.status === 'in_progress' ? 'In progress' : 'Today'} — open My Deliveries below to restock`,
+          openTab: 'dashboard', clearLabel: '' });
+      });
+    }
     setItems(out);
     setLoaded(true);
   }, [user, profile?.job_title]);
@@ -171,7 +181,7 @@ export default function InYourCourt() {
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => navigate(`/?tab=${it.openTab}`)}>Open</Button>
-              <Button size="sm" onClick={() => clear(it.key)}><Check className="h-4 w-4 mr-1" />{it.clearLabel}</Button>
+              {it.clearLabel && <Button size="sm" onClick={() => clear(it.key)}><Check className="h-4 w-4 mr-1" />{it.clearLabel}</Button>}
             </div>
           </div>
         ))}

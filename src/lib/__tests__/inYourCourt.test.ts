@@ -47,3 +47,11 @@ describe('night manager court', () => {
     expect(workOrderCourtKey('a', new Date(2026, 10, 25))).not.toBe(workOrderCourtKey('a', new Date(2026, 10, 26)));
   });
 });
+
+describe('my deliveries court default', () => {
+  it('goes to Supply workers by default', async () => {
+    const { parseCourtSettings } = await import('../inYourCourt');
+    expect(parseCourtSettings(null).deliveries_mine).toEqual({ enabled: true, titles: ['Supply'] });
+    expect(parseCourtSettings('{"payroll":{}}').deliveries_mine.titles).toEqual(['Supply']);
+  });
+});

@@ -7,6 +7,7 @@ export interface CourtSettings {
   work_orders: { enabled: boolean; titles: string[] };
   work_orders_mine: { enabled: boolean; titles: string[] };
   deliveries: { enabled: boolean; titles: string[] };
+  deliveries_mine: { enabled: boolean; titles: string[] };
 }
 
 export const DEFAULT_COURT_SETTINGS: CourtSettings = {
@@ -17,6 +18,7 @@ export const DEFAULT_COURT_SETTINGS: CourtSettings = {
   work_orders: { enabled: true, titles: ['Night Manager'] },
   work_orders_mine: { enabled: true, titles: ['Project Worker', 'Project Crew Lead'] },
   deliveries: { enabled: true, titles: ['Supply Management'] },
+  deliveries_mine: { enabled: true, titles: ['Supply'] },
 };
 
 export function parseCourtSettings(raw: string | null | undefined): CourtSettings {
@@ -30,6 +32,7 @@ export function parseCourtSettings(raw: string | null | undefined): CourtSetting
       work_orders: { ...DEFAULT_COURT_SETTINGS.work_orders, ...(v.work_orders || {}) },
       work_orders_mine: { ...DEFAULT_COURT_SETTINGS.work_orders_mine, ...(v.work_orders_mine || {}) },
       deliveries: { ...DEFAULT_COURT_SETTINGS.deliveries, ...(v.deliveries || {}) },
+      deliveries_mine: { ...DEFAULT_COURT_SETTINGS.deliveries_mine, ...(v.deliveries_mine || {}) },
     };
   } catch {
     return DEFAULT_COURT_SETTINGS;
