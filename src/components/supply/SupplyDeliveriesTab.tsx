@@ -13,7 +13,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { accountDeliveryStatus, categoryAllowed, SCOPE_LABEL, STATUS_LABEL, type StopScope, type SupplyCategory } from '@/lib/supplyDeliveries';
+import { accountDeliveryStatus, categoryAllowed, recurringDates, REPEAT_LABEL, type RepeatEvery, SCOPE_LABEL, STATUS_LABEL, type StopScope, type SupplyCategory } from '@/lib/supplyDeliveries';
 import DeliveryStopDetail from './DeliveryStopDetail';
 
 const db = supabase as any;
@@ -215,6 +215,8 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
   const [emp, setEmp] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [scope, setScope] = useState<StopScope>('full');
+  const [repeat, setRepeat] = useState<RepeatEvery>('none');
+  const [until, setUntil] = useState('');
   const [scopeItems, setScopeItems] = useState<string[]>([]);
   const [profileItems, setProfileItems] = useState<any[]>([]);
   const [stops, setStops] = useState<any[]>([]);
@@ -234,11 +236,16 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
   const schedule = async () => {
     if (!emp || !picked.length) return toast({ title: 'Pick an employee and at least one account', variant: 'destructive' });
     if (scope === 'items' && (picked.length !== 1 || !scopeItems.length)) return toast({ title: 'Specific items need one account and at least one item', variant: 'destructive' });
-    const start = stops.filter((s) => s.employee_id === emp).length;
-    const rows = picked.map((id, i) => ({ job_site_id: id, employee_id: emp, delivery_date: date, stop_order: start + i, scope, scope_item_ids: scope === 'items' ? scopeItems : [] }));
+    if (repeat !== 'none' && (!until || until < date)) return toast({ title: 'Pick an end date on or after the first delivery', variant: 'destructive' });
+    const dates = recurringDates(date, repeat, until);
+    const series_id = repeat === 'none' ? null : crypto.randomUUID();
+    const { data: existing } = await db.from('supply_delivery_stops').select('delivery_date').eq('employee_id', emp).in('delivery_date', dates).neq('status', 'cancelled');
+    const count = new Map<string, number>();
+    (existing || []).forEach((r: any) => count.set(r.delivery_date, (count.get(r.delivery_date) || 0) + 1));
+    const rows = dates.flatMap((d) => picked.map((id, i) => ({ job_site_id: id, employee_id: emp, delivery_date: d, stop_order: (count.get(d) || 0) + i, scope, scope_item_ids: scope === 'items' ? scopeItems : [], series_id })));
     const { error } = await db.from('supply_delivery_stops').insert(rows);
     if (error) return toast({ title: 'Could not schedule', description: error.message, variant: 'destructive' });
-    toast({ title: `Scheduled ${rows.length} stop(s)` });
+    toast({ title: `Scheduled ${rows.length} stop(s)${dates.length > 1 ? ` across ${dates.length} dates` : ''}` });
     setPicked([]); setScopeItems([]); load();
   };
   const move = async (s: any, dir: -1 | 1) => {
@@ -273,6 +280,13 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
             <div><Label>What to restock</Label>
               <Select value={scope} onValueChange={(v) => setScope(v as StopScope)}><SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{(Object.keys(SCOPE_LABEL) as StopScope[]).map((k) => <SelectItem key={k} value={k}>{SCOPE_LABEL[k]}</SelectItem>)}</SelectContent></Select></div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div><Label>Repeat</Label>
+              <Select value={repeat} onValueChange={(v) => setRepeat(v as RepeatEvery)}><SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{(Object.keys(REPEAT_LABEL) as RepeatEvery[]).map((k) => <SelectItem key={k} value={k}>{REPEAT_LABEL[k]}</SelectItem>)}</SelectContent></Select></div>
+            {repeat !== 'none' && <div><Label>Repeat until</Label><Input type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} /></div>}
+            {repeat !== 'none' && until >= date && <p className="self-end text-sm text-muted-foreground">{recurringDates(date, repeat, until).length} delivery dates (up to 1 year)</p>}
           </div>
           <div>
             <Label>Accounts ({picked.length} selected)</Label>
@@ -337,6 +351,12 @@ function ScheduleView({ accounts, profiles, people, names }: ReturnType<typeof u
                                 <SelectContent>{people.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
                             {s.needs_review && <Button size="sm" variant="outline" onClick={() => update(s.id, { needs_review: false })}>Mark reviewed</Button>}
                             <Button size="sm" variant="ghost" onClick={() => update(s.id, { status: 'cancelled' })}>Cancel stop</Button>
+                            {s.series_id && <Button size="sm" variant="ghost" onClick={async () => {
+                              if (!confirm('Cancel this stop and every later unstarted stop in this repeating delivery?')) return;
+                              const { error } = await db.from('supply_delivery_stops').update({ status: 'cancelled' }).eq('series_id', s.series_id).eq('job_site_id', s.job_site_id).eq('status', 'scheduled').gte('delivery_date', s.delivery_date);
+                              if (error) toast({ title: 'Could not cancel', description: error.message, variant: 'destructive' }); else toast({ title: 'Future repeats cancelled' });
+                              load();
+                            }}>Cancel this and future repeats</Button>}
                           </div>
                         )}
                         <DeliveryStopDetail stopId={s.id} names={names} />
@@ -387,7 +407,7 @@ function StopList({ mode, names }: { mode: 'exceptions' | 'history'; names: Map<
           <div key={s.id} className="rounded-md border p-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium">{s.account_name}</span>
-              <span className="text-xs text-muted-foreground">{s.delivery_date} · {names.get(s.employee_id) || 'Employee'}</span>
+              <span className="text-xs text-muted-foreground">{s.series_id ? 'Repeats · ' : ''}{s.delivery_date} · {names.get(s.employee_id) || 'Employee'}</span>
               <Badge variant={s.status === 'completed_exceptions' ? 'destructive' : 'secondary'}>{STATUS_LABEL[s.status]}</Badge>
               {s.resolved_at && <Badge variant="outline">Resolved</Badge>}
               {s.needs_review && <Badge variant="outline">Needs review</Badge>}

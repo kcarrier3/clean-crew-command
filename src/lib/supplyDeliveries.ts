@@ -54,3 +54,30 @@ export const STATUS_LABEL: Record<string, string> = {
   completed_exceptions: 'Completed with exceptions', cancelled: 'Cancelled',
 };
 export const SCOPE_LABEL: Record<StopScope, string> = { full: 'Full restock', cleaning: 'Cleaning supplies only', consumable: 'Consumables only', items: 'Specific items' };
+
+export type RepeatEvery = 'none' | 'weekly' | 'biweekly' | 'monthly';
+export const REPEAT_LABEL: Record<RepeatEvery, string> = {
+  none: 'Does not repeat', weekly: 'Every week', biweekly: 'Every 2 weeks', monthly: 'Every month (same date)',
+};
+export const MAX_REPEAT_DAYS = 366;
+
+/** Dates (YYYY-MM-DD) from start through until, inclusive, capped at one year. Monthly skips months without that day. */
+export function recurringDates(start: string, repeat: RepeatEvery, until?: string): string[] {
+  if (repeat === 'none' || !until) return [start];
+  const [y, m, d] = start.split('-').map(Number);
+  const base = Date.UTC(y, m - 1, d);
+  const end = Math.min(Date.UTC(...(until.split('-').map(Number).map((v, i) => (i === 1 ? v - 1 : v)) as [number, number, number])), base + MAX_REPEAT_DAYS * 864e5);
+  const fmt = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const out: string[] = [];
+  for (let i = 0; ; i++) {
+    let t: number;
+    if (repeat === 'monthly') {
+      const dt = new Date(Date.UTC(y, m - 1 + i, d));
+      if (dt.getUTCDate() !== d) { if (dt.getTime() > end) break; continue; }
+      t = dt.getTime();
+    } else t = base + i * (repeat === 'weekly' ? 7 : 14) * 864e5;
+    if (t > end) break;
+    out.push(fmt(t));
+  }
+  return out;
+}

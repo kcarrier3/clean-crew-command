@@ -7352,6 +7352,7 @@ export type Database = {
           review_reason: string | null
           scope: string
           scope_item_ids: string[]
+          series_id: string | null
           started_at: string | null
           status: string
           stop_order: number
@@ -7379,6 +7380,7 @@ export type Database = {
           review_reason?: string | null
           scope?: string
           scope_item_ids?: string[]
+          series_id?: string | null
           started_at?: string | null
           status?: string
           stop_order?: number
@@ -7405,6 +7407,7 @@ export type Database = {
           review_reason?: string | null
           scope?: string
           scope_item_ids?: string[]
+          series_id?: string | null
           started_at?: string | null
           status?: string
           stop_order?: number
