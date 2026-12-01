@@ -104,6 +104,7 @@ function StopWork({ stop, onChange }: { stop: any; onChange: () => void }) {
     const { data, error } = await db.rpc('complete_supply_delivery_stop', { _stop_id: stop.id });
     if (error) return fail(error);
     toast({ title: data === 'completed_exceptions' ? 'Completed with shortages — your manager was notified' : 'Stop completed' });
+    window.dispatchEvent(new Event('supply-delivery-completed'));
     onChange();
   };
 

@@ -148,6 +148,11 @@ export default function InYourCourt() {
   }, [user, profile?.job_title]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const h = () => { load(); };
+    window.addEventListener('supply-delivery-completed', h);
+    return () => window.removeEventListener('supply-delivery-completed', h);
+  }, [load]);
 
   const clear = async (key: string) => {
     if (!user) return;
