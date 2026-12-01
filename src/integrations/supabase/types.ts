@@ -7255,6 +7255,55 @@ export type Database = {
           },
         ]
       }
+      supply_delivery_series: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          generated_through: string | null
+          id: string
+          job_site_ids: string[]
+          repeat_every: string
+          scope: string
+          scope_item_ids: string[]
+          start_date: string
+          until_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          generated_through?: string | null
+          id?: string
+          job_site_ids: string[]
+          repeat_every: string
+          scope?: string
+          scope_item_ids?: string[]
+          start_date: string
+          until_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          generated_through?: string | null
+          id?: string
+          job_site_ids?: string[]
+          repeat_every?: string
+          scope?: string
+          scope_item_ids?: string[]
+          start_date?: string
+          until_date?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       supply_delivery_stop_items: {
         Row: {
           addressed_at: string | null
@@ -9457,6 +9506,7 @@ export type Database = {
         }
       }
       supply_build_stop_items: { Args: { _stop_id: string }; Returns: number }
+      supply_extend_series: { Args: { _series_id?: string }; Returns: number }
       supply_movement_bill_amount: {
         Args: {
           m: Omit<
